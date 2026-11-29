@@ -1,0 +1,4 @@
+.vscode/
+.idea/
+uploads/*
+!uploads/.gitkeep
