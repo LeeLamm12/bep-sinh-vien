@@ -1,8 +1,6 @@
 <?php
 // ===== functions.php: hàm dùng chung =====
 // Người phụ trách: Lam.
-// Đây mới là KHUNG: mọi người cứ gọi đúng tên hàm và đúng kiểu trả về dưới đây.
-// Lam sẽ viết nội dung thật (các chỗ có TODO).
 
 /**
  * Tính thông tin phân trang.
@@ -13,8 +11,24 @@
  *               'offset' => vị trí bắt đầu để dùng cho LIMIT/OFFSET, 'per_page' => số dòng mỗi trang]
  */
 function paginate($total, $per_page, $page) {
-    // TODO (Lam): pages = làm tròn lên (total / per_page); ép page về khoảng 1..pages; offset = (page - 1) * per_page
-    return ['page' => 1, 'pages' => 1, 'offset' => 0, 'per_page' => (int)$per_page];
+    $per_page = max(1, (int)$per_page);               // mỗi trang ít nhất 1 dòng
+    $total    = max(0, (int)$total);
+    $pages    = max(1, (int)ceil($total / $per_page)); // tổng số trang, làm tròn lên, luôn có ít nhất 1 trang
+
+    $page = (int)$page;                               // 'abc' thành 0, '-5' thành -5
+    if ($page < 1) {
+        $page = 1;                                    // nhỏ hơn 1 thì về trang đầu
+    }
+    if ($page > $pages) {
+        $page = $pages;                               // quá lớn thì về trang cuối
+    }
+
+    return [
+        'page'     => $page,
+        'pages'    => $pages,
+        'offset'   => ($page - 1) * $per_page,        // dùng cho: LIMIT ? OFFSET ?
+        'per_page' => $per_page,
+    ];
 }
 
 /**
@@ -22,11 +36,38 @@ function paginate($total, $per_page, $page) {
  * $page   : trang hiện tại
  * $pages  : tổng số trang
  * $params : mảng tham số cần giữ trên đường dẫn, ví dụ ['q' => 'com', 'category' => 'Ăn trưa']
- * Trả về chuỗi HTML để in ra trang (dùng lệnh echo).
+ * Trả về chuỗi HTML để in ra trang (dùng lệnh echo). Chỉ có 1 trang thì trả về chuỗi rỗng.
  */
 function pagination_html($page, $pages, $params = []) {
-    // TODO (Lam)
-    return '';
+    if ($pages <= 1) {
+        return '';
+    }
+    unset($params['page']);                           // tham số page sẽ được gắn lại cho từng liên kết
+    $params = array_filter($params, function ($v) {
+        return $v !== '' && $v !== null;              // bỏ tham số rỗng cho đường dẫn gọn
+    });
+
+    // Tạo đường dẫn cho trang số $p: giữ q, category... và thêm page=$p
+    $link = function ($p) use ($params) {
+        $params['page'] = $p;
+        return '?' . http_build_query($params);
+    };
+
+    $html = '<nav aria-label="Phân trang"><ul class="pagination justify-content-center">';
+
+    $off = ($page <= 1) ? ' disabled' : '';
+    $html .= '<li class="page-item' . $off . '"><a class="page-link" href="' . h($link($page - 1)) . '">Trước</a></li>';
+
+    for ($i = 1; $i <= $pages; $i++) {
+        $on = ($i == $page) ? ' active' : '';
+        $html .= '<li class="page-item' . $on . '"><a class="page-link" href="' . h($link($i)) . '">' . $i . '</a></li>';
+    }
+
+    $off = ($page >= $pages) ? ' disabled' : '';
+    $html .= '<li class="page-item' . $off . '"><a class="page-link" href="' . h($link($page + 1)) . '">Sau</a></li>';
+
+    $html .= '</ul></nav>';
+    return $html;
 }
 
 /**
@@ -38,6 +79,54 @@ function pagination_html($page, $pages, $params = []) {
  * Lưu ý: nơi gọi phải tự kiểm tra đơn có thuộc người đang đăng nhập (khi là khách).
  */
 function cancel_order($conn, $order_id, $is_admin) {
-    // TODO (Lam)
-    return 'Hàm cancel_order() chưa được cài đặt.';
+    $order_id = (int)$order_id;
+
+    // Xem đơn có tồn tại không (để báo lỗi rõ ràng)
+    $stmt = $conn->prepare('SELECT status FROM orders WHERE id = ?');
+    $stmt->bind_param('i', $order_id);
+    $stmt->execute();
+    $order = $stmt->get_result()->fetch_assoc();
+    if (!$order) {
+        return 'Không tìm thấy đơn hàng.';
+    }
+
+    // Trạng thái nào thì được hủy
+    if ($is_admin) {
+        $sql = "UPDATE orders SET status = 'Đã hủy' WHERE id = ? AND status IN ('Chờ duyệt', 'Đã duyệt')";
+    } else {
+        $sql = "UPDATE orders SET status = 'Đã hủy' WHERE id = ? AND status = 'Chờ duyệt'";
+    }
+
+    $conn->begin_transaction();
+    try {
+        // Bước 1: đổi trạng thái. Điều kiện trạng thái nằm ngay trong câu UPDATE
+        // nên nếu hai người cùng bấm hủy thì chỉ một người thành công (không cộng tồn hai lần).
+        $upd = $conn->prepare($sql);
+        $upd->bind_param('i', $order_id);
+        $upd->execute();
+        if ($upd->affected_rows === 0) {
+            $conn->rollback();
+            return 'Đơn đang ở trạng thái "' . $order['status'] . '" nên không thể hủy.';
+        }
+
+        // Bước 2: cộng lại số lượng từng món vào kho
+        $get = $conn->prepare('SELECT food_id, quantity FROM order_details WHERE order_id = ?');
+        $get->bind_param('i', $order_id);
+        $get->execute();
+        $details = $get->get_result()->fetch_all(MYSQLI_ASSOC);
+
+        $back = $conn->prepare('UPDATE foods SET stock = stock + ? WHERE id = ?');
+        foreach ($details as $d) {
+            $q   = (int)$d['quantity'];
+            $fid = (int)$d['food_id'];
+            $back->bind_param('ii', $q, $fid);
+            $back->execute();
+        }
+
+        $conn->commit();   // cả hai bước đều xong mới lưu
+        return true;
+    } catch (Throwable $e) {
+        $conn->rollback(); // có lỗi thì hoàn tác cả hai bước
+        return 'Không hủy được đơn, vui lòng thử lại.';
+    }
 }

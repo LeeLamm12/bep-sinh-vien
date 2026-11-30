@@ -2,3 +2,4 @@
 .idea/
 uploads/*
 !uploads/.gitkeep
+dev_*.php
