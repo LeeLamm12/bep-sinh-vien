@@ -1,14 +1,43 @@
-/* style.css - Giao diện chung (Hân) */
+/* style.css - Giao diện chung (Hân) - Tông Jollibee: đỏ, vàng, cam, kem */
 
-body { background: #f8f9fa; }
-
-.site-footer {
-    background: #212529;
-    color: #adb5bd;
-    font-size: 0.9rem;
+:root {
+    --red:        #e31837;   /* đỏ chủ đạo */
+    --red-dark:   #b9122b;   /* đỏ đậm khi hover */
+    --yellow:     #ffc72c;   /* vàng nhấn */
+    --orange:     #f58220;   /* cam */
+    --cream:      #fff6e5;   /* nền kem */
+    --cream-2:    #ffeccc;
+    --ink:        #3b1d12;   /* nâu đậm thay cho đen, ấm hơn */
+    --muted:      #8a6d5a;
 }
 
-/* Nhãn trạng thái đơn: status-badge + 1 class màu */
+body {
+    background: var(--cream);
+    color: var(--ink);
+}
+
+a { color: var(--red); }
+a:hover { color: var(--red-dark); }
+
+/* ===== Thanh điều hướng: đỏ + viền vàng ===== */
+.navbar,
+.navbar.bg-dark {
+    background: var(--red) !important;
+    border-bottom: 4px solid var(--yellow);
+}
+.navbar .navbar-brand { font-weight: 800; color: #fff !important; letter-spacing: .02em; }
+.navbar .nav-link { color: #fff !important; font-weight: 600; }
+.navbar .nav-link:hover { color: var(--yellow) !important; }
+
+/* ===== Footer ===== */
+.site-footer {
+    background: var(--red-dark);
+    color: #ffe3e7;
+    font-size: 0.9rem;
+    border-top: 4px solid var(--yellow);
+}
+
+/* ===== Nhãn trạng thái đơn ===== */
 .status-badge {
     display: inline-block;
     padding: 0.25em 0.7em;
@@ -17,12 +46,200 @@ body { background: #f8f9fa; }
     font-weight: 600;
     color: #fff;
 }
-.status-cho-duyet  { background: #f0ad4e; } /* Chờ duyệt  - cam */
-.status-da-duyet   { background: #0d6efd; } /* Đã duyệt   - xanh dương */
-.status-dang-giao  { background: #6f42c1; } /* Đang giao  - tím */
-.status-hoan-thanh { background: #198754; } /* Hoàn thành - xanh lá */
-.status-da-huy     { background: #6c757d; } /* Đã hủy     - xám */
+.status-cho-duyet  { background: var(--orange); }
+.status-da-duyet   { background: #0d6efd; }
+.status-dang-giao  { background: #6f42c1; }
+.status-hoan-thanh { background: #198754; }
+.status-da-huy     { background: #6c757d; }
 
 /* Món hết hàng: ảnh mờ */
 .out-of-stock img { opacity: 0.4; filter: grayscale(100%); }
-.out-of-stock .card-title { color: #6c757d; }
+.out-of-stock .food-name a { color: var(--muted); }
+
+/* ===== Banner ===== */
+.hero {
+    background: linear-gradient(135deg, var(--red) 0%, #ff4b2b 100%);
+    color: #fff;
+    padding: 2.5rem 1rem 2rem;
+    text-align: center;
+    border-bottom: 5px solid var(--yellow);
+}
+.hero > div { max-width: 1140px; margin: 0 auto; }
+.hero h1 {
+    font-weight: 800;
+    font-size: clamp(1.7rem, 4vw, 2.6rem);
+    text-shadow: 0 2px 0 rgba(0,0,0,.15);
+}
+.hero p { color: #ffe9c7; margin-bottom: 1.2rem; }
+
+/* Bộ lọc danh mục dạng viên thuốc */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.chips a {
+    padding: 0.4rem 1.1rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--red);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: 2px solid transparent;
+    transition: all .15s;
+}
+.chips a:hover { background: var(--yellow); color: var(--ink); }
+.chips a.on {
+    background: var(--yellow);
+    color: var(--ink);
+    border-color: #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,.2);
+}
+
+/* ===== Danh sách món ===== */
+.menu-section {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 1.8rem 1rem 2.5rem;
+}
+.result-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 1.2rem;
+}
+.result-bar h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--red);
+    text-transform: uppercase;
+}
+.result-count { color: var(--muted); font-size: 0.9rem; }
+.result-clear { font-size: 0.9rem; font-weight: 600; }
+
+/* ===== Thẻ món ăn ===== */
+.food-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 2px solid var(--cream-2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(120, 40, 20, .08);
+    transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+.food-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--yellow);
+    box-shadow: 0 10px 22px rgba(227, 24, 55, .18);
+}
+
+/* Cố định khung ảnh (sửa lỗi ảnh tràn) */
+.food-card img,
+.food-card .img-empty {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    display: block;
+}
+.img-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream-2);
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.food-body {
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.food-cat {
+    align-self: flex-start;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #7a4a00;
+    background: var(--yellow);
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+.food-name {
+    font-size: 1.02rem;
+    font-weight: 700;
+    margin: 0.5rem 0 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.6em;
+}
+.food-name a { color: var(--ink); text-decoration: none; }
+.food-name a:hover { color: var(--red); }
+.food-price {
+    color: var(--red);
+    font-weight: 800;
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+}
+
+.food-actions { display: flex; gap: 0.5rem; margin-top: auto; }
+.btn-view, .btn-add {
+    flex: 1;
+    text-align: center;
+    padding: 0.45rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid var(--red);
+    cursor: pointer;
+    transition: all .15s;
+}
+.btn-view { background: #fff; color: var(--red); }
+.btn-view:hover { background: #ffe3e7; color: var(--red-dark); }
+.btn-add  { background: var(--red); color: #fff; }
+.btn-add:hover { background: var(--red-dark); border-color: var(--red-dark); color: #fff; }
+.btn-add:disabled {
+    background: #d9cfc7;
+    border-color: #d9cfc7;
+    color: #fff;
+    cursor: not-allowed;
+}
+
+/* ===== Phân trang (Bootstrap) ===== */
+.pagination .page-link { color: var(--red); }
+.pagination .page-link:hover { background: #ffe3e7; color: var(--red-dark); }
+.pagination .page-item.active .page-link {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+/* ===== Nút Bootstrap dùng ở trang khác (giỏ hàng, đăng nhập, đặt hàng) ===== */
+.btn-primary {
+    background: var(--red);
+    border-color: var(--red);
+    font-weight: 700;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--red-dark);
+    border-color: var(--red-dark);
+}
+.btn-outline-primary { color: var(--red); border-color: var(--red); }
+.btn-outline-primary:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-warning { background: var(--yellow); border-color: var(--yellow); color: var(--ink); font-weight: 700; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 .2rem rgba(245, 130, 32, .25);
+}
+
+/* ===== Không có kết quả ===== */
+.empty { text-align: center; padding: 3rem 1rem; }
+.empty h2 { color: var(--red); font-weight: 800; }
+.empty p { color: var(--muted); }
