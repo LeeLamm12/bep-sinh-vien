@@ -5,6 +5,7 @@ require_once __DIR__ . '/config.php';
 
 // Tiêu đề trang
 $page_title = 'Trang chủ';
+$full_width = true;
 
 // Nhận dữ liệu tìm kiếm và lọc
 $q = trim($_GET['q'] ?? '');
