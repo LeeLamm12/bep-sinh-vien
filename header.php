@@ -1,69 +1,60 @@
 <?php
-// ===== header.php: phần đầu trang dùng chung (menu, ô tìm kiếm, thông báo) =====
-// Người phụ trách: Hân. Đây là bản khung để các trang chạy được; Hân hoàn thiện sau.
+// header.php - Đầu trang + menu theo vai trò (Hân)
+// Các trang gọi: require_once config.php (xử lý xong) rồi require 'header.php'.
+// Muốn đặt tiêu đề tab: gán $page_title trước khi require header.php.
 require_once __DIR__ . '/config.php';
-$page_title = $page_title ?? 'Thực đơn';
-$cart_n = array_sum($_SESSION['cart'] ?? []);   // tổng số phần ăn trong giỏ
+
+$logged   = !empty($_SESSION['user_id']);
+$is_admin = $logged && ($_SESSION['role'] ?? '') === 'admin';
+$cart_qty = array_sum($_SESSION['cart'] ?? []);   // tổng số phần ăn trong giỏ
+$title    = $page_title ?? 'Bếp Sinh Viên';
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= h($page_title) ?> | Bếp Sinh Viên</title>
+    <title><?= h($title) ?> - Bếp Sinh Viên</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="style.css" rel="stylesheet">
 </head>
 <body>
 
-<header class="topbar">
-    <div class="container topbar-inner">
-        <a class="brand" href="index.php">Bếp Sinh Viên</a>
-
-        <!-- Ô tìm kiếm: gửi từ khóa q sang index.php -->
-        <form class="search" action="index.php" method="get" role="search">
-            <input type="search" name="q" value="<?= h($_GET['q'] ?? '') ?>" placeholder="Tìm món ăn..." aria-label="Tìm món ăn">
-            <?php if (!empty($_GET['category'])): ?>
-                <input type="hidden" name="category" value="<?= h($_GET['category']) ?>">
-            <?php endif; ?>
-            <button type="submit">Tìm</button>
-        </form>
-
-        <nav class="top-links">
-            <?php if (is_logged_in()): ?>
-                <span class="hello">Xin chào, <?= h($_SESSION['fullname'] ?? $_SESSION['username'] ?? '') ?></span>
-                <a href="my_orders.php">Đơn của tôi</a>
-                <a href="logout.php">Đăng xuất</a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="<?= $is_admin ? 'admin_orders.php' : 'index.php' ?>">Bếp Sinh Viên</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+            <ul class="navbar-nav ms-auto">
+            <?php if (!$logged): ?>
+                <li class="nav-item"><a class="nav-link" href="login.php">Đăng nhập</a></li>
+                <li class="nav-item"><a class="nav-link" href="register.php">Đăng ký</a></li>
+            <?php elseif ($is_admin): ?>
+                <li class="nav-item"><a class="nav-link" href="admin_foods.php">Quản lý món</a></li>
+                <li class="nav-item"><a class="nav-link" href="admin_users.php">Quản lý người dùng</a></li>
+                <li class="nav-item"><a class="nav-link" href="admin_orders.php">Quản lý đơn</a></li>
+                <li class="nav-item"><a class="nav-link" href="logout.php">Đăng xuất</a></li>
             <?php else: ?>
-                <a href="login.php">Đăng nhập</a>
-                <a href="register.php">Đăng ký</a>
+                <li class="nav-item"><span class="navbar-text me-3">Xin chào, <?= h($_SESSION['fullname'] ?? $_SESSION['username']) ?></span></li>
+                <li class="nav-item"><a class="nav-link" href="my_orders.php">Đơn của tôi</a></li>
+                <li class="nav-item">
+                    <a class="nav-link" href="cart.php">Giỏ hàng <span class="badge bg-warning text-dark"><?= (int)$cart_qty ?></span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="logout.php">Đăng xuất</a></li>
             <?php endif; ?>
-            <a class="cart-link" href="cart.php">
-                Giỏ hàng
-                <span class="cart-badge"><?= (int)$cart_n ?></span>
-            </a>
-        </nav>
-    </div>
-</header>
-
-<?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
-    <div class="admin-bar">
-        <div class="container">
-            <strong>Quản trị:</strong>
-            <a href="admin_foods.php">Quản lý món</a>
-            <a href="admin_users.php">Quản lý người dùng</a>
-            <a href="admin_orders.php">Quản lý đơn</a>
-            <a href="index.php">Xem trang khách</a>
+            </ul>
         </div>
     </div>
-<?php endif; ?>
+</nav>
 
-<main class="container py-4">
-
-<?php if (!empty($_SESSION['flash'])): ?>
-    <div class="flash"><?= h($_SESSION['flash']) ?></div>
-    <?php unset($_SESSION['flash']); ?>
-<?php endif; ?>
+<main class="container my-4">
+<?php
+// Thông báo 1 lần: hiện xong thì xóa khỏi session
+if (!empty($_SESSION['flash'])) {
+    echo '<div class="alert alert-info alert-dismissible fade show">' . h($_SESSION['flash']) .
+         '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+    unset($_SESSION['flash']);
+}
+?>
