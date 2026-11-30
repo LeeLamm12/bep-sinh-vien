@@ -243,3 +243,15 @@ a:hover { color: var(--red-dark); }
 .empty { text-align: center; padding: 3rem 1rem; }
 .empty h2 { color: var(--red); font-weight: 800; }
 .empty p { color: var(--muted); }
+
+/* ===== Thông báo (flash) ===== */
+.alert-info {
+    background: #fff3cd;
+    border-color: var(--yellow);
+    color: var(--ink);
+}
+
+/* ===== Banner trang chủ dính liền thanh menu ===== */
+main.my-4:not(.container) {
+    margin-top: 0 !important;
+}
