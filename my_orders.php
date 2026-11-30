@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/config.php';
 require_login();
@@ -38,29 +37,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$order) {
             $error = 'Không tìm thấy đơn hàng.';
-        } elseif ($order['status'] !== 'Chờ duyệt') {
-            $error = 'Chỉ được hủy đơn đang chờ duyệt.';
         } else {
-            // Cap nhat an toan, tranh huy don da duyet
-            $stmt = $conn->prepare(
-                "UPDATE orders
-                 SET status = 'Đã hủy'
-                 WHERE id = ?
-                   AND user_id = ?
-                   AND status = 'Chờ duyệt'"
-            );
-            $stmt->bind_param('ii', $order_id, $user_id);
-            $stmt->execute();
-            $changed = $stmt->affected_rows;
-            $stmt->close();
-
-            if ($changed === 1) {
+            // Goi ham dung chung: doi trang thai va cong lai ton kho trong 1 transaction
+            $result = cancel_order($conn, $order_id, false);
+            if ($result === true) {
                 $_SESSION['flash'] = 'Hủy đơn hàng thành công.';
                 header('Location: my_orders.php');
                 exit;
             }
-
-            $error = 'Không thể hủy đơn hàng này.';
+            $error = is_string($result) ? $result : 'Không thể hủy đơn hàng này.';
         }
     }
 }
