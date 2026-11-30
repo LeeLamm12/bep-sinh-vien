@@ -2,12 +2,14 @@
 // header.php - Đầu trang + menu theo vai trò (Hân)
 // Các trang gọi: require_once config.php (xử lý xong) rồi require 'header.php'.
 // Muốn đặt tiêu đề tab: gán $page_title trước khi require header.php.
+// Muốn nội dung tràn hết chiều ngang (trang chủ): gán $full_width = true.
 require_once __DIR__ . '/config.php';
 
 $logged   = !empty($_SESSION['user_id']);
 $is_admin = $logged && ($_SESSION['role'] ?? '') === 'admin';
 $cart_qty = array_sum($_SESSION['cart'] ?? []);   // tổng số phần ăn trong giỏ
 $title    = $page_title ?? 'Bếp Sinh Viên';
+$full_width = $full_width ?? false;
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -16,13 +18,13 @@ $title    = $page_title ?? 'Bếp Sinh Viên';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?> - Bếp Sinh Viên</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="style.css" rel="stylesheet">
+    <link href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>" rel="stylesheet">
 </head>
 <body>
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="<?= $is_admin ? 'admin_orders.php' : 'index.php' ?>">Bếp Sinh Viên</a>
+        <a class="navbar-brand" href="<?= $is_admin ? 'admin_orders.php' : 'index.php' ?>">🍗 Bếp Sinh Viên</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
             <span class="navbar-toggler-icon"></span>
         </button>
@@ -49,12 +51,15 @@ $title    = $page_title ?? 'Bếp Sinh Viên';
     </div>
 </nav>
 
-<main class="container my-4">
+<main class="<?= $full_width ? '' : 'container' ?> my-4">
 <?php
 // Thông báo 1 lần: hiện xong thì xóa khỏi session
 if (!empty($_SESSION['flash'])) {
-    echo '<div class="alert alert-info alert-dismissible fade show">' . h($_SESSION['flash']) .
-         '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>';
+    echo '<div class="container"><div class="alert alert-info alert-dismissible fade show">' . h($_SESSION['flash']) .
+         '<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div></div>';
+    unset($_SESSION['flash']);
+}
+?>
     unset($_SESSION['flash']);
 }
 ?>
