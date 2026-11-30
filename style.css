@@ -72,6 +72,39 @@ a:hover { color: var(--red-dark); }
 }
 .hero p { color: #ffe9c7; margin-bottom: 1.2rem; }
 
+/* ===== Ô tìm kiếm trong banner ===== */
+.search-form {
+    display: flex;
+    max-width: 520px;
+    margin: 0 auto 1.1rem;
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+}
+.search-form input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 0.5rem 1.1rem;
+    color: var(--ink);
+    font-size: 0.95rem;
+}
+.search-form input[type="text"]::placeholder { color: var(--muted); }
+.search-form button {
+    border: 0;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-weight: 700;
+    padding: 0.5rem 1.4rem;
+    cursor: pointer;
+    transition: background .15s;
+}
+.search-form button:hover { background: var(--red-dark); }
+
 /* Bộ lọc danh mục dạng viên thuốc */
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 .chips a {
