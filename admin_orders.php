@@ -1,10 +1,16 @@
-
 <?php
 require_once __DIR__ . '/config.php';
 require_admin();
 
 $page_title = 'Quản lý đơn hàng';
 $error = '';
+
+// Luồng trạng thái: thao tác => [trạng thái cũ, trạng thái mới]
+$transitions = [
+    'approve'  => ['Chờ duyệt', 'Đã duyệt'],
+    'ship'     => ['Đã duyệt',  'Đang giao'],
+    'complete' => ['Đang giao', 'Hoàn thành'],
+];
 
 if (empty($_SESSION['orders_csrf'])) {
     $_SESSION['orders_csrf'] = bin2hex(random_bytes(32));
@@ -38,15 +44,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ? $result
             : 'Không thể hủy đơn hàng.';
 
-    } elseif ($action === 'approve' || $action === 'complete') {
-        $old_status = $action === 'approve'
-            ? 'Chờ duyệt'
-            : 'Đã duyệt';
+    } elseif (is_string($action) && isset($transitions[$action])) {
+        [$old_status, $new_status] = $transitions[$action];
 
-        $new_status = $action === 'approve'
-            ? 'Đã duyệt'
-            : 'Hoàn thành';
-
+        // Điều kiện trạng thái cũ nằm ngay trong UPDATE để tránh nhảy bước
         $stmt = $conn->prepare(
             'UPDATE orders
              SET status = ?
@@ -243,6 +244,10 @@ require __DIR__ . '/header.php';
                                     <span class="badge bg-primary">
                                         Đã duyệt
                                     </span>
+                                <?php elseif ($status === 'Đang giao'): ?>
+                                    <span class="badge bg-info text-dark">
+                                        Đang giao
+                                    </span>
                                 <?php elseif ($status === 'Hoàn thành'): ?>
                                     <span class="badge bg-success">
                                         Hoàn thành
@@ -280,6 +285,20 @@ require __DIR__ . '/header.php';
                                     <?php endif; ?>
 
                                     <?php if ($status === 'Đã duyệt'): ?>
+                                        <form method="post">
+                                            <input type="hidden" name="csrf_token"
+                                                   value="<?= h($_SESSION['orders_csrf']) ?>">
+                                            <input type="hidden" name="action"
+                                                   value="ship">
+                                            <input type="hidden" name="id"
+                                                   value="<?= (int)$order['id'] ?>">
+                                            <button class="btn btn-sm btn-info">
+                                                Giao hàng
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if ($status === 'Đang giao'): ?>
                                         <form method="post">
                                             <input type="hidden" name="csrf_token"
                                                    value="<?= h($_SESSION['orders_csrf']) ?>">
