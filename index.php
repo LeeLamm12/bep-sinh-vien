@@ -1,4 +1,3 @@
-
 <?php
 // ===== index.php: Trang danh sách món ăn =====
 require_once __DIR__ . '/config.php';
@@ -91,8 +90,18 @@ require_once __DIR__ . '/header.php';
             với mức giá phù hợp dành cho sinh viên.
         </p>
 
+        <!-- Ô tìm kiếm -->
+        <form method="GET" action="index.php" class="search-form">
+            <?php if ($category !== ''): ?>
+                <input type="hidden" name="category" value="<?= h($category) ?>">
+            <?php endif; ?>
+            <input type="text" name="q" placeholder="Tìm món ăn..."
+                   value="<?= h($q) ?>" autocomplete="off">
+            <button type="submit">Tìm</button>
+        </form>
+
         <div class="chips">
-            <a href="index.php"
+            <a href="index.php<?= $q !== '' ? '?q=' . urlencode($q) : '' ?>"
                class="<?= $category === '' ? 'on' : '' ?>">
                 Tất cả
             </a>
