@@ -3,8 +3,9 @@
 // Người phụ trách: Lam.
 // Mọi file PHP khác đều bắt đầu bằng:  require_once __DIR__ . '/config.php';
 
-// Hiện lỗi để dễ sửa khi làm bài (khi nộp thật có thể tắt)
-ini_set('display_errors', 1);
+// Không hiện lỗi cho người dùng, chỉ ghi vào file log
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 error_reporting(E_ALL);
 
 // Bật session: đăng nhập, giỏ hàng và thông báo đều lưu trong $_SESSION
