@@ -1,5 +1,5 @@
 -- =====================================================================
--- CSDL v2 - Bếp Sinh Viên (Đề tài 3: website đặt món ăn online)
+-- CSDL v3 - Bếp Sinh Viên (Đề tài 3: website đặt món ăn online)
 -- 4 bảng: users, foods, orders, order_details
 -- Quan hệ:  users 1-N orders  |  orders 1-N order_details  |  foods 1-N order_details
 -- Tài khoản demo (mật khẩu chung: 123456): admin, an, binh, chi, dung (dung đang bị khóa)
@@ -72,8 +72,9 @@ INSERT INTO users (id, username, password, fullname, role, is_locked) VALUES
 (4, 'chi',   '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Lê Minh Chi', 'user', 0),
 (5, 'dung',  '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Phạm Quốc Dũng', 'user', 1);
 
--- 25 món (24 món đang bán = đúng 3 trang x 8 món; 1 món ẩn). Có 1 món hết hàng, 1 món còn 1 phần.
--- 9 món mới chưa có ảnh (cột image để trống): giao diện sẽ hiện khung "Chưa có ảnh".
+-- 41 món (40 món đang bán = đúng 5 trang x 8 món; 1 món ẩn). Có 1 món hết hàng, 1 món còn 1 phần.
+-- Phân bố: Ăn sáng 10, Ăn trưa 10, Ăn chiều 11 (1 món ẩn), Đồ uống 10.
+-- Món id 5, 6, 11, 12, 17, 18, 19, 24, 25 và 26-41 chưa có ảnh (cột image để trống): giao diện hiện khung "Chưa có ảnh".
 INSERT INTO foods (id, name, category, price, image, description, stock, is_hidden) VALUES
 (1,  'Bánh mì trứng ốp la', 'Ăn sáng', 15000, 'images/banhmitrungopla.png', 'Bánh mì nướng giòn kẹp trứng ốp la, chả lụa, đồ chua và rau thơm. Gọn nhẹ, ăn nhanh trước giờ vào lớp.', 40, 0),
 (2,  'Xôi gà xé', 'Ăn sáng', 20000, 'images/xoigaxe.jpg', 'Xôi nếp dẻo thơm ăn cùng gà xé, hành phi và chút nước mắm chua ngọt. No lâu, giá mềm.', 30, 0),
@@ -99,7 +100,28 @@ INSERT INTO foods (id, name, category, price, image, description, stock, is_hidd
 (22, 'Cà phê sữa đá', 'Đồ uống', 18000, 'images/caphesuada.jpg', 'Cà phê pha phin đậm vị, sữa đặc và đá. Giúp tỉnh táo khi ôn bài.', 50, 0),
 (23, 'Nước cam ép', 'Đồ uống', 20000, 'images/nuocamep.jpg', 'Cam tươi vắt, ít đường, nhiều vitamin C.', 30, 0),
 (24, 'Sinh tố bơ', 'Đồ uống', 28000, '', 'Bơ sáp xay nhuyễn với sữa đặc, béo mịn.', 20, 0),
-(25, 'Nước mía', 'Đồ uống', 12000, '', 'Nước mía ép tươi, thêm chút tắc, mát và rẻ.', 50, 0);
+(25, 'Nước mía', 'Đồ uống', 12000, '', 'Nước mía ép tươi, thêm chút tắc, mát và rẻ.', 50, 0),
+-- ----- 16 món mới (id 26-41) -----
+-- Ăn sáng (4 món)
+(26, 'Bánh mì xíu mại', 'Ăn sáng', 18000, '', 'Bánh mì giòn kèm xíu mại viên mềm trong sốt cà chua đậm vị, thêm hành ngò. Ăn nóng rất hợp buổi sáng.', 30, 0),
+(27, 'Bánh bao nhân thịt', 'Ăn sáng', 15000, '', 'Bánh bao nóng hổi, vỏ mềm xốp, nhân thịt heo, trứng cút và nấm mèo. Tiện mang theo lên giảng đường.', 30, 0),
+(28, 'Bún mọc', 'Ăn sáng', 30000, '', 'Nước dùng xương ngọt thanh, mọc viên dai mềm, giò và hành phi thơm. Nhẹ bụng mà đủ no.', 20, 0),
+(29, 'Xôi bắp', 'Ăn sáng', 12000, '', 'Xôi bắp dẻo thơm, rắc đậu phộng rang, dừa nạo và chút muối mè. Rẻ, nhanh, hợp túi tiền sinh viên.', 40, 0),
+-- Ăn trưa (4 món)
+(30, 'Cơm thịt kho trứng', 'Ăn trưa', 32000, '', 'Thịt ba chỉ kho mềm, trứng kho thấm màu, ăn cùng cơm trắng và dưa cải. Đậm đà kiểu cơm nhà.', 30, 0),
+(31, 'Bún bò Huế', 'Ăn trưa', 38000, '', 'Nước dùng cay nhẹ thơm sả, sợi bún to, thịt bò, giò heo và rau sống ăn kèm.', 25, 0),
+(32, 'Mì trộn trứng xúc xích', 'Ăn trưa', 22000, '', 'Mì trộn sốt cay ngọt, thêm trứng ốp la, xúc xích chiên và rau cải. Nhanh gọn, giá mềm.', 35, 0),
+(33, 'Cơm gà xối mỡ', 'Ăn trưa', 38000, '', 'Gà chiên da giòn rụm ăn cùng cơm vàng, dưa leo và nước mắm gừng. Giòn thơm, ăn là ghiền.', 25, 0),
+-- Ăn chiều (4 món)
+(34, 'Bắp xào tép hành', 'Ăn chiều', 18000, '', 'Bắp ngọt xào bơ cùng tép khô, hành lá và chút ớt. Món ăn vặt thơm lừng sau giờ học.', 30, 0),
+(35, 'Cá viên chiên', 'Ăn chiều', 20000, '', 'Cá viên chiên vàng giòn, chấm tương ớt hoặc tương đen. Ăn vặt cổ điển của học sinh sinh viên.', 40, 0),
+(36, 'Bánh tráng nướng', 'Ăn chiều', 20000, '', 'Bánh tráng nướng giòn phủ trứng, hành lá, xúc xích và sốt. Nóng giòn, thơm phức.', 30, 0),
+(41, 'Chè khúc bạch', 'Ăn chiều', 22000, '', 'Khúc bạch mát lạnh, vị sữa béo nhẹ, kèm trái cây và hạnh nhân. Ăn vặt ngọt thanh sau giờ học.', 20, 0),
+-- Đồ uống (4 món)
+(37, 'Sữa chua đánh đá', 'Đồ uống', 15000, '', 'Sữa chua đánh mịn với đá bào, chua ngọt mát lạnh. Giải nhiệt cực nhanh.', 40, 0),
+(38, 'Nước dừa tươi', 'Đồ uống', 18000, '', 'Nước dừa tươi ngọt thanh, kèm chút cơm dừa non. Đặc sản miền Tây mát lành.', 30, 0),
+(39, 'Trà tắc', 'Đồ uống', 12000, '', 'Trà đá vắt tắc tươi, chua nhẹ thanh mát. Món uống rẻ nhất, bán chạy nhất.', 60, 0),
+(40, 'Sinh tố xoài', 'Đồ uống', 25000, '', 'Xoài chín xay cùng sữa đặc và đá, thơm béo mịn. Xoài Cao Lãnh nên rất ngọt.', 25, 0);
 
 -- 14 đơn mẫu, đủ 5 trạng thái: Chờ duyệt (3), Đã duyệt (2), Đang giao (2), Hoàn thành (5), Đã hủy (2)
 INSERT INTO orders (id, user_id, customer_name, address, phone, total, status, created_at) VALUES
