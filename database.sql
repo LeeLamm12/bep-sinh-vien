@@ -87,7 +87,7 @@ INSERT INTO foods (id, name, category, price, image, description, stock, is_hidd
 (9,  'Cơm chiên dương châu', 'Ăn trưa', 30000, 'images/comchienduongchau.jpg', 'Cơm chiên tơi hạt với trứng, lạp xưởng, đậu Hà Lan và cà rốt. Nóng hổi, đủ no cho buổi chiều.', 30, 0),
 (10, 'Mì xào bò rau củ', 'Ăn trưa', 35000, 'images/mixaoboraucu.jpg', 'Mì xào cùng thịt bò, cải và cà rốt, nêm đậm đà. Ăn nhanh, ít phải chờ.', 25, 0),
 (11, 'Bún riêu cua', 'Ăn trưa', 38000, 'images/bunrieucua.jpg', 'Nước dùng chua nhẹ từ cà chua, riêu cua béo, thêm đậu hũ chiên và rau sống.', 0, 0),
-(12, 'Cơm cá kho tộ', 'Ăn trưa', 35000, 'images/comcakho.jpg', 'Cá kho tộ đậm đà ăn cùng cơm trắng và canh rau. Món cơm nhà quen thuộc.', 15, 0),
+(12, 'Cơm cá kho tộ', 'Ăn trưa', 35000, 'images/comcakhoto.jpg', 'Cá kho tộ đậm đà ăn cùng cơm trắng và canh rau. Món cơm nhà quen thuộc.', 15, 0),
 (13, 'Bún thịt nướng chả giò', 'Ăn chiều', 35000, 'images/bunthitnuongchagio.jpg', 'Bún tươi, thịt nướng, chả giò giòn, rau sống và đậu phộng, rưới nước mắm chua ngọt.', 25, 0),
 (14, 'Bánh tráng trộn', 'Ăn chiều', 20000, 'images/banhtrangtron.jpg', 'Bánh tráng trộn xoài, trứng cút, khô bò, rau răm và sa tế. Món ăn vặt cay cay sau giờ học.', 40, 0),
 (15, 'Gỏi cuốn tôm thịt (2 cuốn)', 'Ăn chiều', 20000, 'images/goicuontomthit.jpg', 'Gỏi cuốn tôm, thịt, bún và rau sống, chấm tương đậu phộng. Nhẹ bụng, ít dầu mỡ.', 30, 0),
