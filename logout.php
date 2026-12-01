@@ -9,7 +9,10 @@ $_SESSION = [];
 if (ini_get('session.use_cookies')) {
     $params = session_get_cookie_params();
 
-    setcookie(session_name(), '', time() - 42000,
+    setcookie(
+        session_name(),
+        '',
+        time() - 42000,
         $params['path'],
         $params['domain'],
         $params['secure'],
@@ -20,6 +23,6 @@ if (ini_get('session.use_cookies')) {
 // Hủy session
 session_destroy();
 
-// Chuyển về trang đăng nhập
-header('Location: login.php');
+// Chuyển về trang chủ sau khi đăng xuất
+header('Location: index.php');
 exit;
