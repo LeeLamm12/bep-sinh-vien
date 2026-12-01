@@ -1,3 +1,4 @@
+
 <?php
 require_once __DIR__ . '/config.php';
 require_login();
@@ -5,12 +6,12 @@ require_login();
 $user_id = (int)$_SESSION['user_id'];
 $error = '';
 
-// Tao token để bao ve thao tac huy don
+// Tạo token để bảo vệ thao tác hủy đơn
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Xu ly huy don
+// Xử lý hủy đơn
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $order_id = filter_var(
         $_POST['order_id'] ?? null,
@@ -22,35 +23,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_string($token) ||
         !hash_equals($_SESSION['csrf_token'], $token)) {
         $error = 'Yêu cầu không hợp lệ.';
+
     } elseif (!$order_id || $order_id < 1) {
         $error = 'Mã đơn hàng không hợp lệ.';
+
     } else {
-        // Chi duoc huy don cua chinh minh
+        // Chỉ được hủy đơn của chính mình
         $stmt = $conn->prepare(
             "SELECT id, status FROM orders
              WHERE id = ? AND user_id = ?"
         );
+
         $stmt->bind_param('ii', $order_id, $user_id);
         $stmt->execute();
+
         $order = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
         if (!$order) {
             $error = 'Không tìm thấy đơn hàng.';
         } else {
-            // Goi ham dung chung: doi trang thai va cong lai ton kho trong 1 transaction
+            // Hủy đơn và hoàn lại tồn kho
             $result = cancel_order($conn, $order_id, false);
+
             if ($result === true) {
                 $_SESSION['flash'] = 'Hủy đơn hàng thành công.';
                 header('Location: my_orders.php');
                 exit;
             }
-            $error = is_string($result) ? $result : 'Không thể hủy đơn hàng này.';
+
+            $error = is_string($result)
+                ? $result
+                : 'Không thể hủy đơn hàng này.';
         }
     }
 }
 
-// Phan trang: 5 don moi trang
+// Phân trang: 5 đơn mỗi trang
 $per_page = 5;
 
 $stmt = $conn->prepare(
@@ -58,12 +67,15 @@ $stmt = $conn->prepare(
      FROM orders
      WHERE user_id = ?"
 );
+
 $stmt->bind_param('i', $user_id);
 $stmt->execute();
+
 $total = (int)$stmt->get_result()->fetch_assoc()['total'];
 $stmt->close();
 
 $pages = max(1, (int)ceil($total / $per_page));
+
 $page = filter_var(
     $_GET['page'] ?? 1,
     FILTER_VALIDATE_INT
@@ -72,7 +84,7 @@ $page = filter_var(
 $page = $page ? max(1, min($page, $pages)) : 1;
 $offset = ($page - 1) * $per_page;
 
-// Lay don hang moi nhat
+// Lấy danh sách đơn hàng mới nhất
 $stmt = $conn->prepare(
     "SELECT id, customer_name, address, phone,
             total, status, created_at
@@ -84,6 +96,7 @@ $stmt = $conn->prepare(
 
 $stmt->bind_param('iii', $user_id, $per_page, $offset);
 $stmt->execute();
+
 $orders = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
@@ -121,6 +134,7 @@ require_once __DIR__ . '/header.php';
 
                 <div class="d-flex justify-content-between
                             align-items-center mb-3">
+
                     <h5 class="mb-0">
                         Đơn hàng #<?= (int)$order['id'] ?>
                     </h5>
@@ -128,17 +142,18 @@ require_once __DIR__ . '/header.php';
                     <?php
                     $status = $order['status'];
 
-                    $badge_class = match ($status) {
-                        'Chờ duyệt' => 'bg-warning text-dark',
-                        'Đã duyệt' => 'bg-primary',
-                        'Đang giao' => 'bg-info text-dark',
-                        'Hoàn thành' => 'bg-success',
-                        'Đã hủy' => 'bg-danger',
-                        default => 'bg-secondary'
+                    // Sử dụng class trạng thái chung của nhóm
+                    $status_class = match ($status) {
+                        'Chờ duyệt' => 'status-cho-duyet',
+                        'Đã duyệt' => 'status-da-duyet',
+                        'Đang giao' => 'status-dang-giao',
+                        'Hoàn thành' => 'status-hoan-thanh',
+                        'Đã hủy' => 'status-da-huy',
+                        default => ''
                     };
                     ?>
 
-                    <span class="badge <?= $badge_class ?>">
+                    <span class="status-badge <?= h($status_class) ?>">
                         <?= h($status) ?>
                     </span>
                 </div>
@@ -201,12 +216,15 @@ require_once __DIR__ . '/header.php';
                                     <td>
                                         <?= h($item['food_name']) ?>
                                     </td>
+
                                     <td>
                                         <?= (int)$item['quantity'] ?>
                                     </td>
+
                                     <td>
                                         <?= money($item['price']) ?>
                                     </td>
+
                                     <td>
                                         <?= money(
                                             $item['price'] *
@@ -225,20 +243,27 @@ require_once __DIR__ . '/header.php';
                 </h5>
 
                 <?php if ($status === 'Chờ duyệt'): ?>
-                    <form method="POST"
-                          class="text-end mt-3"
-                          onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');">
+                    <form
+                        method="POST"
+                        class="text-end mt-3"
+                        onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');"
+                    >
+                        <input
+                            type="hidden"
+                            name="order_id"
+                            value="<?= $order_id ?>"
+                        >
 
-                        <input type="hidden"
-                               name="order_id"
-                               value="<?= $order_id ?>">
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="<?= h($_SESSION['csrf_token']) ?>"
+                        >
 
-                        <input type="hidden"
-                               name="csrf_token"
-                               value="<?= h($_SESSION['csrf_token']) ?>">
-
-                        <button type="submit"
-                                class="btn btn-outline-danger">
+                        <button
+                            type="submit"
+                            class="btn btn-outline-danger"
+                        >
                             Hủy đơn hàng
                         </button>
                     </form>
@@ -255,8 +280,10 @@ require_once __DIR__ . '/header.php';
 
                 <?php for ($i = 1; $i <= $pages; $i++): ?>
                     <li class="page-item <?= $i === $page ? 'active' : '' ?>">
-                        <a class="page-link"
-                           href="my_orders.php?page=<?= $i ?>">
+                        <a
+                            class="page-link"
+                            href="my_orders.php?page=<?= $i ?>"
+                        >
                             <?= $i ?>
                         </a>
                     </li>
