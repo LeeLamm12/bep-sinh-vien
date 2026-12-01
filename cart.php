@@ -27,13 +27,15 @@ if ($action !== '') {
         if (!$food || $food['is_hidden'] == 1) {
             $_SESSION['flash'] = 'Món không tồn tại hoặc đã ngừng bán.';
         } else {
+            // 'add' nhận số lượng từ trang chi tiết (qty, 1..20); 'plus' luôn cộng 1
+            $add = ($action === 'add') ? max(1, min(20, (int)($_GET['qty'] ?? 1))) : 1;
             $now = $cart[$id] ?? 0;
-            if ($now + 1 > $food['stock']) {
+            if ($now + $add > $food['stock']) {
                 $_SESSION['flash'] = 'Món "' . $food['name'] . '" chỉ còn ' . $food['stock'] . ' phần.';
             } else {
-                $cart[$id] = $now + 1;
+                $cart[$id] = $now + $add;
                 if ($action === 'add') {
-                    $_SESSION['flash'] = 'Đã thêm "' . $food['name'] . '" vào giỏ.';
+                    $_SESSION['flash'] = 'Đã thêm ' . $add . ' "' . $food['name'] . '" vào giỏ.';
                 }
             }
         }
@@ -100,13 +102,13 @@ $page_title = 'Giỏ hàng';
 require __DIR__ . '/header.php';
 ?>
 
-<h3 class="mb-3">Giỏ hàng của bạn</h3>
+<h1 class="page-title">Giỏ hàng của bạn</h1>
 
 <?php if (empty($items)): ?>
     <div class="alert alert-info">Giỏ hàng đang trống.</div>
     <a href="index.php" class="btn btn-primary">Quay lại thực đơn</a>
 <?php else: ?>
-    <div class="table-responsive">
+    <div class="table-responsive cart-card">
         <table class="table align-middle">
             <thead>
                 <tr>
@@ -121,20 +123,23 @@ require __DIR__ . '/header.php';
             <?php foreach ($items as $it): ?>
                 <tr>
                     <td>
-                        <?php if ($it['image']): ?>
-                            <img src="images/<?= h($it['image']) ?>" alt="" width="60" class="me-2 rounded">
-                        <?php endif; ?>
-                        <?= h($it['name']) ?>
+                        <div class="d-flex align-items-center">
+                            <?php if ($it['image']): ?>
+                                <!-- Cột image đã chứa sẵn thư mục (giống index.php), nên không thêm "images/" -->
+                                <img src="<?= h($it['image']) ?>" alt="" class="cart-img me-2">
+                            <?php endif; ?>
+                            <span><?= h($it['name']) ?></span>
+                        </div>
                     </td>
                     <td class="text-end"><?= money($it['price']) ?></td>
-                    <td class="text-center">
-                        <a href="cart.php?action=minus&id=<?= $it['id'] ?>" class="btn btn-sm btn-outline-secondary">-</a>
-                        <span class="mx-2"><?= $it['qty'] ?></span>
-                        <a href="cart.php?action=plus&id=<?= $it['id'] ?>" class="btn btn-sm btn-outline-secondary">+</a>
+                    <td class="text-center text-nowrap">
+                        <a href="cart.php?action=minus&id=<?= (int)$it['id'] ?>" class="btn btn-sm btn-outline-secondary">-</a>
+                        <span class="mx-2"><?= (int)$it['qty'] ?></span>
+                        <a href="cart.php?action=plus&id=<?= (int)$it['id'] ?>" class="btn btn-sm btn-outline-secondary">+</a>
                     </td>
                     <td class="text-end"><?= money($it['subtotal']) ?></td>
                     <td class="text-end">
-                        <a href="cart.php?action=remove&id=<?= $it['id'] ?>" class="btn btn-sm btn-outline-danger">Xóa</a>
+                        <a href="cart.php?action=remove&id=<?= (int)$it['id'] ?>" class="btn btn-sm btn-outline-danger">Xóa</a>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -149,13 +154,16 @@ require __DIR__ . '/header.php';
         </table>
     </div>
 
-    <div class="d-flex justify-content-between">
+    <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
         <div>
             <a href="index.php" class="btn btn-outline-primary">Tiếp tục chọn món</a>
             <a href="cart.php?action=clear" class="btn btn-outline-danger">Xóa cả giỏ</a>
         </div>
-        <a href="checkout.php" class="btn btn-success">Đặt hàng</a>
+        <a href="checkout.php" class="btn btn-primary">Đặt hàng</a>
     </div>
+<?php endif; ?>
+
+<?php require __DIR__ . '/footer.php'; ?>
 <?php endif; ?>
 
 <?php require __DIR__ . '/footer.php'; ?>
