@@ -39,4 +39,4 @@ Thư mục `images/` chứa ảnh món ăn, `uploads/` chứa ảnh admin tải 
 
 ## Tình trạng
 
-Khung dự án: các file `functions.php` và `auth.php` còn để trống chờ hoàn thiện (xem các dòng `TODO`).
+Đã hoàn thành các chức năng: đăng ký/đăng nhập, danh sách và chi tiết món, giỏ hàng, đặt hàng, đơn của tôi, quản lý món, người dùng, đơn hàng.
