@@ -429,6 +429,3 @@ button.btn-wide { padding: 0.6rem 1rem; font-size: 1rem; }
 .buy-form { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .buy-form .form-control { width: 90px; }
 .buy-form .btn-add { flex: 1; min-width: 160px; }
-main.my-4:not(.container) {
-    margin-top: 0 !important;
-}
