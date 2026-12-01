@@ -61,6 +61,3 @@ if (!empty($_SESSION['flash'])) {
     unset($_SESSION['flash']);
 }
 ?>
-    unset($_SESSION['flash']);
-}
-?>
