@@ -16,7 +16,7 @@ function food_redirect() {
     exit;
 }
 
-// Xu ly upload anh
+// Upload ảnh JPG, PNG, WEBP, GIF (tối đa 2 MB)
 function upload_food_image($file) {
     if (!isset($file) || $file['error'] === UPLOAD_ERR_NO_FILE) {
         return '';
@@ -36,13 +36,14 @@ function upload_food_image($file) {
     $types = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
-        'image/webp' => 'webp'
+        'image/webp' => 'webp',
+        'image/gif' => 'gif'
     ];
 
     if (!isset($types[$mime]) ||
         @getimagesize($file['tmp_name']) === false) {
         throw new RuntimeException(
-            'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.'
+            'Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF.'
         );
     }
 
@@ -65,9 +66,10 @@ function upload_food_image($file) {
     return 'uploads/' . $filename;
 }
 
-// Xu ly them, sua, an/hien
+// Xử lý POST: thêm, sửa, ẩn/hiện, xóa
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
+
     $id = filter_var(
         $_POST['id'] ?? null,
         FILTER_VALIDATE_INT
@@ -81,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Yêu cầu không hợp lệ.');
     }
 
+    // Ẩn hoặc hiện món
     if ($action === 'toggle') {
         if (!$id || $id < 1) {
             $error = 'Mã món ăn không hợp lệ.';
@@ -92,6 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             );
             $stmt->bind_param('i', $id);
             $stmt->execute();
+
             $changed = $stmt->affected_rows;
             $stmt->close();
 
@@ -103,17 +107,72 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    // Xóa món bằng POST
+    if ($action === 'delete') {
+        if (!$id || $id < 1) {
+            $error = 'Mã món ăn không hợp lệ.';
+        } else {
+            // Kiểm tra món đã từng được đặt chưa
+            $stmt = $conn->prepare(
+                'SELECT COUNT(*) AS total
+                 FROM order_details
+                 WHERE food_id = ?'
+            );
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+
+            $used = (int)$stmt->get_result()
+                ->fetch_assoc()['total'];
+
+            $stmt->close();
+
+            if ($used > 0) {
+                $_SESSION['flash'] =
+                    'Món đã có đơn, hãy ẩn món thay vì xóa';
+                food_redirect();
+            }
+
+            try {
+                $stmt = $conn->prepare(
+                    'DELETE FROM foods WHERE id = ?'
+                );
+                $stmt->bind_param('i', $id);
+                $stmt->execute();
+
+                $deleted = $stmt->affected_rows;
+                $stmt->close();
+
+                $_SESSION['flash'] = $deleted
+                    ? 'Xóa món ăn thành công!'
+                    : 'Không tìm thấy món ăn.';
+
+                food_redirect();
+
+            } catch (mysqli_sql_exception $e) {
+                // Trường hợp món vừa được tham chiếu
+                // bởi một đơn hàng khác
+                $_SESSION['flash'] =
+                    'Món đã có đơn, hãy ẩn món thay vì xóa';
+                food_redirect();
+            }
+        }
+    }
+
+    // Thêm hoặc sửa món
     if ($action === 'save') {
         $name = trim($_POST['name'] ?? '');
         $category = $_POST['category'] ?? '';
+
         $price = filter_var(
             $_POST['price'] ?? null,
             FILTER_VALIDATE_INT
         );
+
         $stock = filter_var(
             $_POST['stock'] ?? null,
             FILTER_VALIDATE_INT
         );
+
         $description = trim($_POST['description'] ?? '');
 
         $editing = [
@@ -128,15 +187,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($name === '' || mb_strlen($name) > 150) {
             $error = 'Tên món phải có từ 1 đến 150 ký tự.';
+
         } elseif (!in_array($category, $CATEGORIES, true)) {
             $error = 'Danh mục không hợp lệ.';
-        } elseif ($price === false || $price < 0 ||
-                  $price > 999999999999) {
-            $error = 'Giá bán không hợp lệ.';
+
+        } elseif ($price === false ||
+                  $price < 1 ||
+                  $price > 10000000) {
+            $error = 'Giá phải là số nguyên từ 1 đến 10.000.000 đồng.';
+
         } elseif ($stock === false || $stock < 0) {
             $error = 'Số lượng tồn kho không hợp lệ.';
-        } elseif ($id === false || $id === null || $id < 0) {
+
+        } elseif ($id === false ||
+                  $id === null ||
+                  $id < 0) {
             $error = 'Mã món ăn không hợp lệ.';
+
         } else {
             $old_image = '';
 
@@ -146,7 +213,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 $stmt->bind_param('i', $id);
                 $stmt->execute();
-                $old_food = $stmt->get_result()->fetch_assoc();
+
+                $old_food = $stmt->get_result()
+                    ->fetch_assoc();
+
                 $stmt->close();
 
                 if (!$old_food) {
@@ -177,11 +247,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                  image=?, description=?, stock=?
                              WHERE id=?'
                         );
+
                         $stmt->bind_param(
                             'ssissii',
                             $name, $category, $price,
                             $image, $description, $stock, $id
                         );
+
                     } else {
                         $stmt = $conn->prepare(
                             'INSERT INTO foods
@@ -189,6 +261,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                               description, stock, is_hidden)
                              VALUES (?, ?, ?, ?, ?, ?, 0)'
                         );
+
                         $stmt->bind_param(
                             'ssissi',
                             $name, $category, $price,
@@ -223,7 +296,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Lay mon can sua
+// Lấy món cần sửa
 if ($editing === null && isset($_GET['edit'])) {
     $edit_id = filter_var(
         $_GET['edit'],
@@ -236,6 +309,7 @@ if ($editing === null && isset($_GET['edit'])) {
         );
         $stmt->bind_param('i', $edit_id);
         $stmt->execute();
+
         $editing = $stmt->get_result()->fetch_assoc();
         $stmt->close();
 
@@ -245,15 +319,52 @@ if ($editing === null && isset($_GET['edit'])) {
     }
 }
 
-$foods = $conn->query(
-    'SELECT * FROM foods ORDER BY id DESC'
-)->fetch_all(MYSQLI_ASSOC);
+// PHÂN TRANG: 8 món mỗi trang
+$total_result = $conn->query(
+    'SELECT COUNT(*) AS total FROM foods'
+);
+$total_foods = (int)$total_result
+    ->fetch_assoc()['total'];
+
+$page_input = $_GET['page'] ?? 1;
+
+// Tránh page dạng mảng gây lỗi
+if (!is_scalar($page_input)) {
+    $page_input = 1;
+}
+
+$pagination = paginate(
+    $total_foods,
+    8,
+    $page_input
+);
+
+$current_page = $pagination['page'];
+$total_pages = $pagination['pages'];
+$offset = $pagination['offset'];
+$per_page = $pagination['per_page'];
+
+$stmt = $conn->prepare(
+    'SELECT *
+     FROM foods
+     ORDER BY id DESC
+     LIMIT ? OFFSET ?'
+);
+
+$stmt->bind_param('ii', $per_page, $offset);
+$stmt->execute();
+
+$foods = $stmt->get_result()
+    ->fetch_all(MYSQLI_ASSOC);
+
+$stmt->close();
 
 require __DIR__ . '/header.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="mb-0">Quản lý món ăn</h2>
+
     <a href="index.php" class="btn btn-success">
         &larr; Về trang chủ
     </a>
@@ -293,6 +404,7 @@ require __DIR__ . '/header.php';
 
                 <div class="col-md-6">
                     <label class="form-label">Danh mục</label>
+
                     <select name="category" class="form-select">
                         <?php foreach ($CATEGORIES as $cat): ?>
                             <option value="<?= h($cat) ?>"
@@ -306,15 +418,17 @@ require __DIR__ . '/header.php';
 
                 <div class="col-md-6">
                     <label class="form-label">Giá bán (đ)</label>
+
                     <input type="number" name="price"
                            class="form-control"
-                           min="0" max="999999999999"
+                           min="1" max="10000000"
                            step="1" required
-                           value="<?= h($editing['price'] ?? 0) ?>">
+                           value="<?= h($editing['price'] ?? '') ?>">
                 </div>
 
                 <div class="col-md-6">
                     <label class="form-label">Số lượng tồn kho</label>
+
                     <input type="number" name="stock"
                            class="form-control"
                            min="0" step="1" required
@@ -323,6 +437,7 @@ require __DIR__ . '/header.php';
 
                 <div class="col-12">
                     <label class="form-label">Mô tả món ăn</label>
+
                     <textarea name="description"
                               class="form-control"
                               rows="3"><?= h($editing['description'] ?? '') ?></textarea>
@@ -334,15 +449,16 @@ require __DIR__ . '/header.php';
                     <input type="file"
                            name="image"
                            class="form-control"
-                           accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                           accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif">
 
                     <small class="text-muted">
-                        Chọn ảnh JPG, PNG hoặc WEBP, tối đa 2 MB.
+                        Chọn ảnh JPG, PNG, WEBP hoặc GIF, tối đa 2 MB.
                     </small>
 
                     <?php if (!empty($editing['image'])): ?>
                         <div class="mt-3">
                             <p class="mb-2">Ảnh hiện tại:</p>
+
                             <img src="<?= h($editing['image']) ?>"
                                  alt="Ảnh món ăn"
                                  width="160"
@@ -368,19 +484,21 @@ require __DIR__ . '/header.php';
                     </a>
                 <?php endif; ?>
             </div>
-
         </form>
+
     </div>
 </div>
 
 <div class="card shadow-sm">
     <div class="card-body">
+
         <h4 class="mb-3">
-            Danh sách món ăn (<?= count($foods) ?>)
+            Danh sách món ăn (<?= $total_foods ?>)
         </h4>
 
         <div class="table-responsive">
             <table class="table table-bordered table-hover align-middle">
+
                 <thead class="table-light">
                     <tr>
                         <th>ID</th>
@@ -395,6 +513,14 @@ require __DIR__ . '/header.php';
                 </thead>
 
                 <tbody>
+                    <?php if (empty($foods)): ?>
+                        <tr>
+                            <td colspan="8" class="text-center">
+                                Chưa có món ăn nào.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+
                     <?php foreach ($foods as $food): ?>
                         <tr>
                             <td><?= (int)$food['id'] ?></td>
@@ -428,7 +554,8 @@ require __DIR__ . '/header.php';
                             </td>
 
                             <td>
-                                <div class="d-flex gap-2">
+                                <div class="d-flex gap-2 flex-wrap">
+
                                     <a class="btn btn-sm btn-primary"
                                        href="admin_foods.php?edit=<?= (int)$food['id'] ?>">
                                         Sửa
@@ -450,13 +577,38 @@ require __DIR__ . '/header.php';
                                             <?= $food['is_hidden'] ? 'Hiện' : 'Ẩn' ?>
                                         </button>
                                     </form>
+
+                                    <form method="post"
+                                          onsubmit="return confirm('Bạn chắc chắn muốn xóa món ăn này?')">
+
+                                        <input type="hidden" name="action"
+                                               value="delete">
+
+                                        <input type="hidden" name="id"
+                                               value="<?= (int)$food['id'] ?>">
+
+                                        <input type="hidden" name="csrf_token"
+                                               value="<?= h($_SESSION['csrf_token']) ?>">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-danger">
+                                            Xóa
+                                        </button>
+                                    </form>
+
                                 </div>
                             </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
+
             </table>
         </div>
+
+        <div class="mt-3">
+            <?= pagination_html($current_page, $total_pages) ?>
+        </div>
+
     </div>
 </div>
 
