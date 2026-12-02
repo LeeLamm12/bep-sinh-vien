@@ -2,9 +2,13 @@
 <?php
 require_once __DIR__ . '/config.php';
 
-// Nếu đã đăng nhập thì chuyển về trang chủ
+// Nếu đã đăng nhập thì chuyển trang theo quyền
 if (is_logged_in()) {
-    header("Location: index.php");
+    if (($_SESSION['role'] ?? '') === 'admin') {
+        header('Location: admin_orders.php');
+    } else {
+        header('Location: index.php');
+    }
     exit;
 }
 
@@ -32,20 +36,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = $result->fetch_assoc();
         $stmt->close();
 
+        // Kiểm tra tên đăng nhập và mật khẩu
         if (!$user || !password_verify($password, $user['password'])) {
-            $error = 'Tên đăng nhập hoặc mật khẩu không đúng.';
+            $error = 'Sai tên đăng nhập hoặc mật khẩu';
+
         } elseif ((int)$user['is_locked'] === 1) {
             $error = 'Tài khoản của bạn đã bị khóa.';
+
         } else {
             // Đăng nhập thành công
             session_regenerate_id(true);
 
+            // Lưu thông tin tài khoản vào session
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['fullname'] = $user['fullname'];
             $_SESSION['role'] = $user['role'];
 
-            header("Location: index.php");
+            // Chuyển hướng theo vai trò
+            if ($user['role'] === 'admin') {
+                header('Location: admin_orders.php');
+            } else {
+                header('Location: index.php');
+            }
             exit;
         }
     }
@@ -60,6 +73,7 @@ require_once __DIR__ . '/header.php';
         <div class="col-md-5">
             <div class="card shadow-sm">
                 <div class="card-body p-4">
+
                     <h2 class="text-center mb-4">Đăng nhập</h2>
 
                     <?php if ($error !== ''): ?>
@@ -70,7 +84,10 @@ require_once __DIR__ . '/header.php';
 
                     <form method="POST">
                         <div class="mb-3">
-                            <label class="form-label">Tên đăng nhập</label>
+                            <label class="form-label">
+                                Tên đăng nhập
+                            </label>
+
                             <input
                                 type="text"
                                 name="username"
@@ -81,7 +98,10 @@ require_once __DIR__ . '/header.php';
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label">Mật khẩu</label>
+                            <label class="form-label">
+                                Mật khẩu
+                            </label>
+
                             <input
                                 type="password"
                                 name="password"
@@ -90,15 +110,21 @@ require_once __DIR__ . '/header.php';
                             >
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-100"
+                        >
                             Đăng nhập
                         </button>
                     </form>
 
                     <p class="text-center mt-3 mb-0">
                         Chưa có tài khoản?
-                        <a href="register.php">Đăng ký ngay</a>
+                        <a href="register.php">
+                            Đăng ký ngay
+                        </a>
                     </p>
+
                 </div>
             </div>
         </div>
