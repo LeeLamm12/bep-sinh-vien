@@ -9,6 +9,8 @@
  * $page     : số trang người dùng gửi lên (có thể sai: âm, chữ, quá lớn)
  * Trả về mảng: ['page' => trang hợp lệ, 'pages' => tổng số trang,
  *               'offset' => vị trí bắt đầu để dùng cho LIMIT/OFFSET, 'per_page' => số dòng mỗi trang]
+ * LIMIT lấy tối đa bao nhiêu dòng
+ * OFFSET bỏ qua bao nhiêu dòng
  */
 function paginate($total, $per_page, $page) {
     $per_page = max(1, (int)$per_page);               // mỗi trang ít nhất 1 dòng
@@ -41,32 +43,34 @@ function paginate($total, $per_page, $page) {
 function pagination_html($page, $pages, $params = []) {
     if ($pages <= 1) {
         return '';
-    }
-    unset($params['page']);                           // tham số page sẽ được gắn lại cho từng liên kết
-    $params = array_filter($params, function ($v) {
-        return $v !== '' && $v !== null;              // bỏ tham số rỗng cho đường dẫn gọn
+    } // Chỉ có 1 trang thì không cần phân trang
+    
+    unset($params['page']);                           // tham số page sẽ được gắn lại cho từng liên kết (1, 2, 3...) nên xóa đi nếu có
+    $params = array_filter($params, function ($v) {   // 
+        return $v !== '' && $v !== null;              // bỏ sort bị rỗng, null, '' để đường dẫn gọn
     });
+
 
     // Tạo đường dẫn cho trang số $p: giữ q, category... và thêm page=$p
     $link = function ($p) use ($params) {
         $params['page'] = $p;
         return '?' . http_build_query($params);
-    };
+    }; // Gọi $link(2) trả về kiểu ?q=com&page=2
 
     $html = '<nav aria-label="Phân trang"><ul class="pagination justify-content-center">';
 
-    $off = ($page <= 1) ? ' disabled' : '';
+    $off = ($page <= 1) ? ' disabled' : ''; // Toán tử 3 ngôi, nếu $page <= 1 thì $off = ' disabled', ngược lại $off = '' (nếu đang ở trang đầu thì thêm class disabled cho nút trước, không thì để rỗng, nút sau làm ngược lại ở trang cuối)
     $html .= '<li class="page-item' . $off . '"><a class="page-link" href="' . h($link($page - 1)) . '">Trước</a></li>';
 
     for ($i = 1; $i <= $pages; $i++) {
         $on = ($i == $page) ? ' active' : '';
         $html .= '<li class="page-item' . $on . '"><a class="page-link" href="' . h($link($i)) . '">' . $i . '</a></li>';
-    }
+    } // vòng lặp in ra các trang 1, 2, 3... và đánh dấu trang hiện tại bằng class active
 
     $off = ($page >= $pages) ? ' disabled' : '';
     $html .= '<li class="page-item' . $off . '"><a class="page-link" href="' . h($link($page + 1)) . '">Sau</a></li>';
 
-    $html .= '</ul></nav>';
+    $html .= '</ul></nav>'; // đóng thẻ ul, nav
     return $html;
 }
 
@@ -104,7 +108,7 @@ function cancel_order($conn, $order_id, $is_admin) {
         $upd = $conn->prepare($sql);
         $upd->bind_param('i', $order_id);
         $upd->execute();
-        if ($upd->affected_rows === 0) {
+        if ($upd->affected_rows === 0) { // không có dòng nào bị đổi trạng thái (Vì đã được đổi rồi), nghĩa là đơn đang ở trạng thái không được hủy
             $conn->rollback();
             return 'Đơn đang ở trạng thái "' . $order['status'] . '" nên không thể hủy.';
         }

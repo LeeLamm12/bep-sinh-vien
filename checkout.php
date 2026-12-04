@@ -1,9 +1,9 @@
 <?php
 // ===== checkout.php: ĐẶT HÀNG - nhập thông tin nhận hàng và lưu đơn vào CSDL =====
 // Người phụ trách: Lam.
-require_once __DIR__ . '/config.php';
-require_login();                                  // chưa đăng nhập thì chuyển sang login.php
-$user_id = (int)($_SESSION['user_id'] ?? 0);
+require_once __DIR__ . '/config.php';        // Require_one: yêu cầu, bắt buộc phải có một lần - __DIR__ . '/config.php'  // = "C:\xampp\htdocs\bep-sinh-vien/config.php"
+require_login();                             // Chưa đăng nhập thì chuyển sang login.php
+$user_id = (int)($_SESSION['user_id'] ?? 0); // Lấy id người dùng từ session, nếu không có thì mặc định 0
 
 // 1. Đọc giỏ hàng trong session ([food_id => số_lượng]) rồi lấy tên, giá từ CSDL.
 //    Giá luôn lấy từ CSDL, không tin dữ liệu từ trình duyệt.
@@ -16,7 +16,7 @@ foreach (($_SESSION['cart'] ?? []) as $food_id => $qty) {
     if ($qty < 1) {
         continue;
     }
-    $stmt->bind_param('i', $food_id);
+    $stmt->bind_param('i', $food_id); // gán giá trị cho dấu ? trong câu SQL
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
     if (!$row) {
@@ -40,6 +40,7 @@ $name    = $_SESSION['fullname'] ?? '';
 $phone   = '';
 $address = '';
 
+// Nếu là POST (bấm nút Xác nhận đặt hàng) thì xử lý dữ liệu nhập
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name    = trim($_POST['customer_name'] ?? '');
     $phone   = preg_replace('/\s+/', '', trim($_POST['phone'] ?? ''));
@@ -110,7 +111,7 @@ require_once __DIR__ . '/header.php';
 <h1 class="page-title">Đặt hàng</h1>
 
 <div class="cart-layout">
-    <!-- onsubmit: khóa nút sau lần bấm đầu để không tạo hai đơn khi bấm đúp -->
+    <!-- onsubmit: chạy js khi bấm gửi, khóa nút sau lần bấm đầu để không tạo hai đơn khi bấm đúp -->
     <form class="panel" method="post" action="checkout.php" novalidate
           onsubmit="this.querySelector('button[type=submit]').disabled = true;">
         <h2>Thông tin nhận hàng</h2>
@@ -119,7 +120,8 @@ require_once __DIR__ . '/header.php';
             <div class="error-box">
                 <?php foreach ($errors as $e): ?><div><?= h($e) ?></div><?php endforeach; ?>
             </div>
-        <?php endif; ?>
+        <?php endif; ?> 
+        <!-- Mảng có phần tử lỗi thì mới vẽ khung lỗi, mở đầu trang thì &errors rỗng nên không hiện gì, foreach mỗi câu lỗi in ra một -->
 
         <div class="field">
             <label for="customer_name">Họ và tên</label>
@@ -138,6 +140,7 @@ require_once __DIR__ . '/header.php';
         <a class="back-link mt-3" href="cart.php">&larr; Quay lại giỏ hàng</a>
     </form>
 
+    <!-- Mô tả đơn hàng -->
     <aside class="summary">
         <h2>Đơn của bạn</h2>
         <?php foreach ($items as $it): ?>

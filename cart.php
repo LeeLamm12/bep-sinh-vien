@@ -5,7 +5,7 @@ require_login();
 
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
-}
+} //Nếu chưa có giỏ thì tạo giỏ rỗng
 
 // Lấy 1 món từ CSDL (giá, tồn kho, trạng thái ẩn luôn đọc từ CSDL)
 function get_food($conn, $id) {
@@ -16,11 +16,11 @@ function get_food($conn, $id) {
 }
 
 // ---------- 1. Xử lý thao tác: add, plus, minus, remove, clear ----------
-$action = $_GET['action'] ?? '';
+$action = $_GET['action'] ?? '';     // $_GET lấy dữ liệu từ URL, ví dụ: cart.php?action=add&id=123
 $id     = (int)($_GET['id'] ?? 0);   // ép về số nguyên
 
 if ($action !== '') {
-    $cart = $_SESSION['cart'];
+    $cart = $_SESSION['cart']; // copy giỏ từ session ra biến tạm để thao tác
 
     if ($action === 'add' || $action === 'plus') {
         $food = get_food($conn, $id);
@@ -28,7 +28,7 @@ if ($action !== '') {
             $_SESSION['flash'] = 'Món không tồn tại hoặc đã ngừng bán.';
         } else {
             // 'add' nhận số lượng từ trang chi tiết (qty, 1..20); 'plus' luôn cộng 1
-            $add = ($action === 'add') ? max(1, min(20, (int)($_GET['qty'] ?? 1))) : 1;
+            $add = ($action === 'add') ? max(1, min(20, (int)($_GET['qty'] ?? 1))) : 1; // số lượng thêm vào giỏ, giới hạn 1..20
             $now = $cart[$id] ?? 0;
             if ($now + $add > $food['stock']) {
                 $_SESSION['flash'] = 'Món "' . $food['name'] . '" chỉ còn ' . $food['stock'] . ' phần.';
@@ -53,7 +53,7 @@ if ($action !== '') {
     }
 
     $_SESSION['cart'] = $cart;
-    header('Location: cart.php');   // xong thì chuyển trang
+    header('Location: cart.php');   // xong thì chuyển trang cart.php để tránh submit lại khi F5
     exit;
 }
 
@@ -63,14 +63,14 @@ $total = 0;
 $notes = [];
 
 if (!empty($_SESSION['cart'])) {
-    $ids = array_keys($_SESSION['cart']);
-    $marks = implode(',', array_fill(0, count($ids), '?'));       // ?,?,?
+    $ids = array_keys($_SESSION['cart']);                   //array_keys: lấy ra các key (id món) từ mảng $_SESSION['cart']
+    $marks = implode(',', array_fill(0, count($ids), '?')); // tạo ra chuỗi "?, ?, ?, ..." để dùng trong câu lệnh SQL
     $stmt = $conn->prepare("SELECT id, name, price, image, stock, is_hidden FROM foods WHERE id IN ($marks)");
-    $stmt->bind_param(str_repeat('i', count($ids)), ...$ids);
+    $stmt->bind_param(str_repeat('i', count($ids)), ...$ids);// str_repeat: tạo ra chuỗi "i" lặp lại count($ids) lần, ...$ids: unpack mảng $ids thành các tham số riêng lẻ
     $stmt->execute();
     $rows = [];
     foreach ($stmt->get_result() as $r) {
-        $rows[$r['id']] = $r;
+        $rows[$r['id']] = $r; // tạo mảng $rows với key là id món, value là thông tin món
     }
 
     foreach ($_SESSION['cart'] as $fid => $qty) {
@@ -95,7 +95,7 @@ if (!empty($_SESSION['cart'])) {
 }
 
 if ($notes) {
-    $_SESSION['flash'] = implode(' ', $notes);   // header.php sẽ hiện 1 lần
+    $_SESSION['flash'] = implode(' ', $notes);   // Có ghi chú thì hiển thị thông báo
 }
 
 $page_title = 'Giỏ hàng';
@@ -107,7 +107,8 @@ require __DIR__ . '/header.php';
 <?php if (empty($items)): ?>
     <div class="alert alert-info">Giỏ hàng đang trống.</div>
     <a href="index.php" class="btn btn-primary">Quay lại thực đơn</a>
-<?php else: ?>
+<?php else: ?>  
+    <!-- Bảng hiển thị các món trong giỏ hàng -->
     <div class="table-responsive cart-card">
         <table class="table align-middle">
             <thead>
@@ -154,6 +155,7 @@ require __DIR__ . '/header.php';
         </table>
     </div>
 
+    <!-- Các nút hành động -->
     <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
         <div>
             <a href="index.php" class="btn btn-outline-primary">Tiếp tục chọn món</a>
@@ -161,6 +163,8 @@ require __DIR__ . '/header.php';
         </div>
         <a href="checkout.php" class="btn btn-primary">Đặt hàng</a>
     </div>
+
+    <!-- Đóng nhánh if/else ở trên -->
 <?php endif; ?>
 
 <?php require __DIR__ . '/footer.php'; ?>
