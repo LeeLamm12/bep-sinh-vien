@@ -1,8 +1,8 @@
 -- =====================================================================
--- CSDL v4 - Bếp Sinh Viên (Đề tài 3: website đặt món ăn online)
+-- CSDL v5 - Bếp Sinh Viên (Đề tài 3: website đặt món ăn online)
 -- 4 bảng: users, foods, orders, order_details
 -- Quan hệ:  users 1-N orders  |  orders 1-N order_details  |  foods 1-N order_details
--- Tài khoản demo (mật khẩu chung: 123456): admin, an, binh, chi, dung (dung đang bị khóa)
+-- Tài khoản demo (mật khẩu chung: 123456): admin, lelam, ngochan, tuankiet, trieukhang, hongy, tram (trieukhang đang bị khóa)
 -- =====================================================================
 CREATE DATABASE IF NOT EXISTS food_shop CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE food_shop;
@@ -64,13 +64,15 @@ CREATE TABLE order_details (
 -- DỮ LIỆU MẪU
 -- =====================================================================
 
--- 5 tài khoản (mật khẩu chung 123456; dung đang bị khóa để demo)
+-- 7 tài khoản: admin và 6 thành viên nhóm (mật khẩu chung 123456; trieukhang đang bị khóa để demo)
 INSERT INTO users (id, username, password, fullname, role, is_locked) VALUES
-(1, 'admin', '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Quản trị viên', 'admin', 0),
-(2, 'an',    '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Nguyễn Văn An', 'user', 0),
-(3, 'binh',  '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Trần Thị Bình', 'user', 0),
-(4, 'chi',   '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Lê Minh Chi', 'user', 0),
-(5, 'dung',  '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Phạm Quốc Dũng', 'user', 1);
+(1, 'admin',      '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Quản trị viên', 'admin', 0),
+(2, 'lelam',      '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Sơn Lê Lam', 'user', 0),
+(3, 'ngochan',    '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Võ Ngọc Hân', 'user', 0),
+(4, 'tuankiet',   '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Nguyễn Phương Tuấn Kiệt', 'user', 0),
+(5, 'trieukhang', '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Nguyễn Triệu Khang', 'user', 1),
+(6, 'hongy',      '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Nguyễn Hồng Y', 'user', 0),
+(7, 'tram',       '$2y$10$3XybfbyxJJzRuzUgVvwanedzallKHLHyZKu9WbzODSJw3VefmqGm6', 'Trần Thị Ngọc Trâm', 'user', 0);
 
 -- 41 món (40 món đang bán = đúng 5 trang x 8 món; 1 món ẩn). Có 1 món hết hàng, 1 món còn 1 phần.
 -- Phân bố: Ăn sáng 10, Ăn trưa 10, Ăn chiều 11 (1 món ẩn), Đồ uống 10.
@@ -125,20 +127,20 @@ INSERT INTO foods (id, name, category, price, image, description, stock, is_hidd
 
 -- 14 đơn mẫu, đủ 5 trạng thái: Chờ duyệt (3), Đã duyệt (2), Đang giao (2), Hoàn thành (5), Đã hủy (2)
 INSERT INTO orders (id, user_id, customer_name, address, phone, total, status, created_at) VALUES
-(1,  2, 'Nguyễn Văn An',  'Ký túc xá, Đại học Đồng Tháp', '0900000001',  60000, 'Hoàn thành', '2026-11-20 11:30:00'),
-(2,  3, 'Trần Thị Bình',  '12 Nguyễn Huệ, Cao Lãnh',      '0900000002',  50000, 'Hoàn thành', '2026-11-21 07:15:00'),
-(3,  2, 'Nguyễn Văn An',  'Ký túc xá, Đại học Đồng Tháp', '0900000001',  55000, 'Hoàn thành', '2026-11-22 17:40:00'),
-(4,  4, 'Lê Minh Chi',    '45 Lê Lợi, Cao Lãnh',          '0900000003',  40000, 'Hoàn thành', '2026-11-23 06:50:00'),
-(5,  3, 'Trần Thị Bình',  '12 Nguyễn Huệ, Cao Lãnh',      '0900000002', 106000, 'Hoàn thành', '2026-11-24 12:05:00'),
-(6,  2, 'Nguyễn Văn An',  'Ký túc xá, Đại học Đồng Tháp', '0900000001',  55000, 'Đang giao',  '2026-11-26 07:20:00'),
-(7,  4, 'Lê Minh Chi',    '45 Lê Lợi, Cao Lãnh',          '0900000003',  55000, 'Đang giao',  '2026-11-26 11:45:00'),
-(8,  3, 'Trần Thị Bình',  '12 Nguyễn Huệ, Cao Lãnh',      '0900000002',  80000, 'Đã duyệt',   '2026-11-27 11:10:00'),
-(9,  5, 'Phạm Quốc Dũng', '8 Hùng Vương, Cao Lãnh',       '0900000004',  40000, 'Đã duyệt',   '2026-11-27 06:55:00'),
-(10, 2, 'Nguyễn Văn An',  'Ký túc xá, Đại học Đồng Tháp', '0900000001',  65000, 'Chờ duyệt',  '2026-11-28 16:30:00'),
-(11, 4, 'Lê Minh Chi',    '45 Lê Lợi, Cao Lãnh',          '0900000003',  58000, 'Chờ duyệt',  '2026-11-28 17:10:00'),
-(12, 3, 'Trần Thị Bình',  '12 Nguyễn Huệ, Cao Lãnh',      '0900000002',  35000, 'Đã hủy',     '2026-11-25 11:00:00'),
-(13, 5, 'Phạm Quốc Dũng', '8 Hùng Vương, Cao Lãnh',       '0900000004',  40000, 'Đã hủy',     '2026-11-25 07:00:00'),
-(14, 2, 'Nguyễn Văn An',  'Ký túc xá, Đại học Đồng Tháp', '0900000001',  50000, 'Chờ duyệt',  '2026-11-29 09:05:00');
+(1,  2, 'Sơn Lê Lam',               'Ký túc xá, Đại học Đồng Tháp',          '0900000001',  60000, 'Hoàn thành', '2026-11-20 11:30:00'),
+(2,  3, 'Võ Ngọc Hân',              '24 Trương Định, Cao Lãnh',              '0900000002',  50000, 'Hoàn thành', '2026-11-21 07:15:00'),
+(3,  4, 'Nguyễn Phương Tuấn Kiệt',  '73 Thiên Hộ Dương, Cao Lãnh',           '0900000003',  55000, 'Hoàn thành', '2026-11-22 17:40:00'),
+(4,  6, 'Nguyễn Hồng Y',            '46 Cách Mạng Tháng Tám, Cao Lãnh',      '0900000005',  40000, 'Hoàn thành', '2026-11-23 06:50:00'),
+(5,  7, 'Trần Thị Ngọc Trâm',       '19 Đốc Binh Kiều, Cao Lãnh',            '0900000006', 106000, 'Hoàn thành', '2026-11-24 12:05:00'),
+(6,  3, 'Võ Ngọc Hân',              '24 Trương Định, Cao Lãnh',              '0900000002',  55000, 'Đang giao',  '2026-11-26 07:20:00'),
+(7,  4, 'Nguyễn Phương Tuấn Kiệt',  '73 Thiên Hộ Dương, Cao Lãnh',           '0900000003',  55000, 'Đang giao',  '2026-11-26 11:45:00'),
+(8,  7, 'Trần Thị Ngọc Trâm',       '19 Đốc Binh Kiều, Cao Lãnh',            '0900000006',  80000, 'Đã duyệt',   '2026-11-27 11:10:00'),
+(9,  5, 'Nguyễn Triệu Khang',       '31 Nguyễn Trãi, Cao Lãnh',              '0900000004',  40000, 'Đã duyệt',   '2026-11-27 06:55:00'),
+(10, 2, 'Sơn Lê Lam',               'Ký túc xá, Đại học Đồng Tháp',          '0900000001',  65000, 'Chờ duyệt',  '2026-11-28 16:30:00'),
+(11, 6, 'Nguyễn Hồng Y',            '46 Cách Mạng Tháng Tám, Cao Lãnh',      '0900000005',  58000, 'Chờ duyệt',  '2026-11-28 17:10:00'),
+(12, 3, 'Võ Ngọc Hân',              '24 Trương Định, Cao Lãnh',              '0900000002',  35000, 'Đã hủy',     '2026-11-25 11:00:00'),
+(13, 5, 'Nguyễn Triệu Khang',       '31 Nguyễn Trãi, Cao Lãnh',              '0900000004',  40000, 'Đã hủy',     '2026-11-25 07:00:00'),
+(14, 2, 'Sơn Lê Lam',               'Ký túc xá, Đại học Đồng Tháp',          '0900000001',  50000, 'Chờ duyệt',  '2026-11-29 09:05:00');
 
 INSERT INTO order_details (order_id, food_id, food_name, price, quantity) VALUES
 (1,  7,  'Cơm tấm sườn bì chả', 35000, 1), (1, 20, 'Trà sữa trân châu', 25000, 1),
