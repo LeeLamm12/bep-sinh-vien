@@ -25,7 +25,7 @@ $full_width = $full_width ?? false;
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="<?= $is_admin ? 'admin_orders.php' : 'index.php' ?>">🍗 Bếp Sinh Viên</a>
+        <a class="navbar-brand" href="<?= $is_admin ? 'admin_orders.php' : 'index.php' ?>">Bếp Sinh Viên</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
             <span class="navbar-toggler-icon"></span>
         </button>
