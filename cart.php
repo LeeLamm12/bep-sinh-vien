@@ -1,5 +1,5 @@
 <?php
-// cart.php - Giỏ hàng (Hân). Giỏ lưu trong $_SESSION['cart'] = [food_id => số_lượng]
+// cart.php - Giỏ hàng. Giỏ lưu trong $_SESSION['cart'] = [food_id => số_lượng]
 require_once __DIR__ . '/config.php';
 require_login();
 
@@ -18,6 +18,9 @@ function get_food($conn, $id) {
 // ---------- 1. Xử lý thao tác: add, plus, minus, remove, clear ----------
 $action = $_GET['action'] ?? '';     // $_GET lấy dữ liệu từ URL, ví dụ: cart.php?action=add&id=123
 $id     = (int)($_GET['id'] ?? 0);   // ép về số nguyên
+// GHI LOG ĐỂ DEBUG: in ra các biến action và id
+dbg('action', $action);
+dbg('id', $id);
 
 if ($action !== '') {
     $cart = $_SESSION['cart']; // copy giỏ từ session ra biến tạm để thao tác
@@ -38,6 +41,10 @@ if ($action !== '') {
                     $_SESSION['flash'] = 'Đã thêm ' . $add . ' "' . $food['name'] . '" vào giỏ.';
                 }
             }
+            // GHI LOG ĐỂ DEBUG: in ra các biến add, now, stock
+            dbg('add', $add);
+            dbg('now', $now);
+            dbg('stock', $food['stock'] ?? null);
         }
     } elseif ($action === 'minus') {
         if (isset($cart[$id])) {
@@ -53,6 +60,8 @@ if ($action !== '') {
     }
 
     $_SESSION['cart'] = $cart;
+    // GHI LOG ĐỂ DEBUG: in ra giỏ hàng sau khi thao tác
+    dbg('cart after', $cart);
     header('Location: cart.php');   // xong thì chuyển trang cart.php để tránh submit lại khi F5
     exit;
 }
@@ -97,6 +106,10 @@ if (!empty($_SESSION['cart'])) {
 if ($notes) {
     $_SESSION['flash'] = implode(' ', $notes);   // Có ghi chú thì hiển thị thông báo
 }
+// GHI LOG ĐỂ DEBUG: dữ liệu hiển thị giỏ hàng
+dbg('items', $items);
+dbg('total', $total);
+dbg('notes', $notes);
 
 $page_title = 'Giỏ hàng';
 require __DIR__ . '/header.php';

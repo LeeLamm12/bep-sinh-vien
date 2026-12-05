@@ -134,3 +134,14 @@ function cancel_order($conn, $order_id, $is_admin) {
         return 'Không hủy được đơn, vui lòng thử lại.';
     }
 }
+
+// Ghi giá trị biến vào file log (không in ra trang)
+// Mảng/object dùng print_r cho dễ đọc, còn lại dùng var_export để thấy rõ kiểu
+function dbg($label, $value) {
+    if (is_array($value) || is_object($value)) {
+        $text = print_r($value, true);
+    } else {
+        $text = var_export($value, true);
+    }
+    error_log('[DBG] ' . $label . ' = ' . $text);
+}
